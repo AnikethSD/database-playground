@@ -21,14 +21,14 @@
  */
 (function () {
   const SLOTS = [
-    { id: 'pooler', color: '#0284c7',  layer: 1, n: 'Connection pooler',      multi: false, hint: 'Optional. Sits between clients and the server.' },
-    { id: 'exec', color: '#7c3aed',    layer: 2, n: 'Planner & executor',     multi: true,  hint: 'Parallelism, JIT, query accelerators, AI query knobs.' },
-    { id: 'engine', color: '#ea580c',  layer: 3, n: 'Table engine',           multi: false, hint: 'Required. How rows are stored. Pick exactly one.', required: true },
-    { id: 'index', color: '#16a34a',   layer: 3, n: 'Indexes',                multi: true,  hint: 'How rows are found.' },
-    { id: 'types', color: '#db2777',   layer: 3, n: 'Data types',             multi: true,  hint: 'What kind of values you can store and index.' },
-    { id: 'memory', color: '#ca8a04',  layer: 4, n: 'Buffer cache & memory',  multi: true,  hint: 'Keep hot pages and index builds in RAM.' },
-    { id: 'wal', color: '#0d9488',     layer: 5, n: 'WAL / redo & durability', multi: true, hint: 'Durability vs write speed.' },
-    { id: 'storage', color: '#64748b', layer: 6, n: 'Disks, tiering & lake',  multi: true,  hint: 'Where bytes physically live.' },
+    { id: 'pooler', color: '#25638a',  layer: 1, n: 'Connection pooler',      multi: false, hint: 'Optional. Sits between clients and the server.' },
+    { id: 'exec', color: '#5e4b9b',    layer: 2, n: 'Planner & executor',     multi: true,  hint: 'Parallelism, JIT, query accelerators, AI query knobs.' },
+    { id: 'engine', color: '#b44c26',  layer: 3, n: 'Table engine',           multi: false, hint: 'Required. How rows are stored. Pick exactly one.', required: true },
+    { id: 'index', color: '#2d6e4e',   layer: 3, n: 'Indexes',                multi: true,  hint: 'How rows are found.' },
+    { id: 'types', color: '#963c65',   layer: 3, n: 'Data types',             multi: true,  hint: 'What kind of values you can store and index.' },
+    { id: 'memory', color: '#8a6012',  layer: 4, n: 'Buffer cache & memory',  multi: true,  hint: 'Keep hot pages and index builds in RAM.' },
+    { id: 'wal', color: '#1f6f6d',     layer: 5, n: 'WAL / redo & durability', multi: true, hint: 'Durability vs write speed.' },
+    { id: 'storage', color: '#525e6e', layer: 6, n: 'Disks, tiering & lake',  multi: true,  hint: 'Where bytes physically live.' },
   ];
 
   const DIMS = [

@@ -31,9 +31,33 @@
 
   window.confirm = () => true; // auto-accept "switching family clears your stack"
 
+  // ── Landing page (Home) ─────────────────────────────────────────────
+  expect(!$('#homeView').hidden && $('#playgroundView').hidden && $('#learnView').hidden,
+    'landing page is shown initially');
+  expect(document.body.classList.contains('is-home'), 'body gets is-home class on landing page');
+  expect($('.home-card[data-home-card="learn"]') && $('.home-card[data-home-card="playground"]'),
+    'landing page renders both Learn and Playground cards');
+  expect($('.back').hidden, 'hub back-link is hidden when not opened from the hub');
+
+  // Direct shortcut from landing page into the Decision tree
+  button($('.home-card[data-home-card="learn"]'), 'Decision tree').click();
+  expect(!$('#learnView').hidden && $('.dt-card'), 'Decision tree shortcut opens Learn on the decision tree');
+
+  // Brand button returns to the landing page
+  $('#brandHomeBtn').click();
+  expect(!$('#homeView').hidden && $('#learnView').hidden, 'brand button returns to the landing page');
+
+  // Open Learn card goes straight to the catalogue (even after visiting Decision tree)
+  button($('.home-card[data-home-card="learn"]'), 'Open Learn').click();
+  expect(!$('#learnView').hidden && $('#learnResults'), 'Open Learn opens the database catalogue');
+  $('#brandHomeBtn').click();
+
+  // Enter Playground from the landing page
+  $('.home-card[data-home-card="playground"]').click();
+  expect(!$('#playgroundView').hidden && $('#homeView').hidden, 'Playground card opens the workbench');
+
   // ── Building a stack ────────────────────────────────────────────────
   expect($('.empty-state'), 'empty analysis state is shown');
-  expect($('.back').hidden, 'hub back-link is hidden when not opened from the hub');
 
   dragAndDrop(chip('PgBouncer'), slot('engine'));
   expect($('#statMistakes').textContent.includes('1'), 'wrong-layer drop is counted as a miss');
@@ -127,6 +151,81 @@
   $('#mission .btn.primary').click();
   $$('.cs-foot button', dlg).find((b) => b.textContent === 'Free play').click();
   expect($('#mission.free'), 'free play mode can be selected');
+
+  // ── Learn tab: catalogue, detail dialog & interactive decision tree ──
+  const learnTab = $('#viewTabs button[data-view="learn"]');
+  const pgTab = $('#viewTabs button[data-view="playground"]');
+  expect(learnTab && pgTab, 'primary Playground and Learn tabs exist');
+
+  learnTab.click();
+  expect(!$('#learnView').hidden && $('#playgroundView').hidden, 'switching to Learn shows the Learn view');
+  expect(document.body.classList.contains('is-learn'), 'body gets is-learn class in Learn view');
+  expect($$('#learnView .db-card').length === D.LEARN_DBS.length, 'Learn catalogue lists every database');
+  expect($('#learn-eco-oss') && $('#learn-eco-gcp'), 'both Open Source and Google Cloud sections render');
+
+  $('#learnView button[data-eco="gcp"]').click();
+  expect($$('#learnView .db-card').length === D.LEARN_DBS.filter((d) => d.eco === 'gcp').length,
+    'Google Cloud ecosystem filter narrows to GCP databases');
+
+  $('#learnView button[data-eco="all"]').click();
+  $('#learnView button[data-layout="compare"]').click();
+  expect($$('#learnView .cmp-block').length === D.LEARN_CATS.length, 'side-by-side mode pairs every category');
+
+  $('#learnView button[data-layout="stacked"]').click();
+  $('#learnView button[data-cat-filter="graph"]').click();
+  expect($$('#learnView .db-card').length === D.LEARN_DBS.filter((d) => d.cat === 'graph').length,
+    'category filter narrows the database list');
+  $('#learnClearBtn').click();
+  expect($$('#learnView .db-card').length === D.LEARN_DBS.length, 'clear filters restores the full catalogue');
+
+  const learnSearch = $('#learnSearch');
+  learnSearch.value = 'Spanner';
+  learnSearch.dispatchEvent(new Event('input', { bubbles: true }));
+  expect($$('#learnView .db-card').length >= 1 && $$('#learnView .db-card').length < D.LEARN_DBS.length,
+    'search narrows the database list');
+  expect($$('#learnView .db-card').some((c) => c.dataset.db === 'gcp_spanner'), 'search finds Spanner');
+  expect(!$('#learnClearBtn').hidden, 'clear button appears after typing a search query');
+
+  $('#learnClearBtn').click();
+  $('.db-card[data-db="oss_postgres"]').click();
+  const learnDlg = $('#learnDlg');
+  expect(learnDlg.open && $('.ld-title', learnDlg).textContent === 'PostgreSQL', 'clicking a database opens its detail dialog');
+  button(learnDlg, 'AlloyDB').click();
+  expect($('.ld-title', learnDlg).textContent.includes('AlloyDB'), 'clicking a GCP counterpart navigates inside the dialog');
+  button(learnDlg, 'Close').click();
+  expect(!learnDlg.open, 'database detail dialog closes');
+
+  $('#learnSubSeg button[data-subtab="tree"]').click();
+  expect($('.dt-card') && $$('.tnode').length >= 6 && $$('.tree-edge').length >= 5,
+    'decision tree renders active question and interactive map');
+  $('.dt-opt[data-next="q_oltp_model"]').click();
+  $('.dt-opt[data-next="q_sql_scale"]').click();
+  $('.dt-opt[data-next="out_dist_sql"]').click();
+  expect($('.dt-card.outcome') && $('.dt-card').textContent.includes('Distributed SQL'),
+    'walking the decision tree reaches a recommendation outcome');
+  expect($$('.dt-crumb').length === 4 && !$('.dt-crumbs').textContent.includes('[object'),
+    'decision breadcrumb renders clean clickable steps without stringified DOM nodes');
+  expect($('.tnode.is-leaf.is-active[data-map-node="out_dist_sql"]'),
+    'map highlights the active outcome node');
+  $('button[data-map-mode="full"]').click();
+  expect($$('.tnode').length === Object.keys(D.LEARN_TREE).length,
+    'full map mode displays every node in the decision tree');
+  $('.tnode[data-map-node="q_workload"]').click();
+  expect($('.dt-card[data-node="q_workload"]'), 'clicking a map node jumps straight back to that step');
+
+  pgTab.click();
+  expect(!$('#playgroundView').hidden && $('#learnView').hidden, 'switching back to Playground restores the workbench');
+
+  learnTab.click();
+  $('#learnSubSeg button[data-subtab="catalogue"]').click();
+  $('.db-card[data-db="oss_mariadb"]').click();
+  button(learnDlg, 'Open in Playground').click();
+  expect(!$('#playgroundView').hidden && $('#baseSeg button.on').dataset.base === 'my',
+    'Open in Playground switches to Playground and loads the matching family/preset');
+
+  $('#viewTabs button[data-view="home"]').click();
+  expect(!$('#homeView').hidden && $('#homeView').textContent.includes('in stack'),
+    'Home tab returns to landing page and reflects current stack progress');
 
   const pre = document.createElement('pre');
   pre.id = 'TESTLOG';

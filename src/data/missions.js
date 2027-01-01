@@ -20,14 +20,14 @@
   const min = (dim, label, v) => ({ t: `${label} ≥ ${v}`, f: (r) => r.scores[dim] >= v });
 
   const CATS = {
-    oltp: { n: 'Transactions', color: '#0284c7' },
-    analytics: { n: 'Analytics', color: '#7c3aed' },
-    ai: { n: 'AI & vectors', color: '#db2777' },
-    timeseries: { n: 'Time-series', color: '#0d9488' },
-    storage: { n: 'Storage & tiering', color: '#64748b' },
-    search: { n: 'Search', color: '#16a34a' },
-    geo: { n: 'Geo & ranges', color: '#ea580c' },
-    reliability: { n: 'Reliability', color: '#ca8a04' },
+    oltp: { n: 'Transactions', color: '#25638a' },
+    analytics: { n: 'Analytics', color: '#5e4b9b' },
+    ai: { n: 'AI & vectors', color: '#963c65' },
+    timeseries: { n: 'Time-series', color: '#1f6f6d' },
+    storage: { n: 'Storage & tiering', color: '#525e6e' },
+    search: { n: 'Search', color: '#2d6e4e' },
+    geo: { n: 'Geo & ranges', color: '#b44c26' },
+    reliability: { n: 'Reliability', color: '#8a6012' },
   };
   const LEVELS = { 1: 'Associate', 2: 'Professional', 3: 'Expert' };
 

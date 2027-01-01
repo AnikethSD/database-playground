@@ -41,7 +41,7 @@ const spec = fs.readFileSync(path.join(here, 'ui-spec.js'), 'utf8');
 
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8')
   .replace(/(href|src)="(src\/[^"]+)"/g, (_, attr, rel) => `${attr}="${rootUrl}${rel}"`)
-  .replace('<body>', '<body><script>localStorage.clear();</script>')
+  .replace(/<body([^>]*)>/, '<body$1><script>localStorage.clear();</script>')
   // Function replacer: the spec contains "$'" sequences that String#replace would expand.
   .replace('</body>', () => `<script>\n${spec}\n</script>\n</body>`);
 const page = path.join(tmp, 'ui-test.html');

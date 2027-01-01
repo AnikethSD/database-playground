@@ -19,6 +19,7 @@ const SCRIPTS = [
   'src/data/components.js',
   'src/data/workloads.js',
   'src/data/missions.js',
+  'src/data/learn.js',
   'src/core/engine.js',
 ];
 

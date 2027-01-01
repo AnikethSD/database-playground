@@ -33,6 +33,7 @@
 
   // ── state ──
   const defaults = {
+    view: 'home', learnUi: {},
     base: 'pg', slots: emptySlots(), mission: 'checkout', theme: null, learn: true,
     unlocked: [], completed: [], usedBases: [], mistakes: 0, workload: null,
     openGroup: 'engine', tab: 'overview',
@@ -40,6 +41,9 @@
   };
   let st;
   try { st = Object.assign({}, defaults, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch { st = { ...defaults }; }
+  st.view = 'home'; // always open on the landing page unless a URL hash/param targets a page
+  st.base = st.base === 'my' ? 'my' : 'pg';
+  st.learnUi = st.learnUi && typeof st.learnUi === 'object' ? st.learnUi : {};
   st.slots = Object.assign(emptySlots(), st.slots);
   // drop unknown ids (e.g. after catalogue changes)
   Object.keys(st.slots).forEach((k) => { st.slots[k] = st.slots[k].filter((id) => D.byId[id] && D.byId[id].b === st.base); });
@@ -49,15 +53,57 @@
   let dragging = null; // { id, from: 'palette' | 'slot' }
   let result = null;
 
+  // ── monochrome SVG helper for controls (avoids emoji in chrome) ──
+  function makeSvg(paths, size) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', String(size || 15));
+    svg.setAttribute('height', String(size || 15));
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.8');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    paths.forEach(([tag, attrs]) => {
+      const el = document.createElementNS(ns, tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      svg.append(el);
+    });
+    return svg;
+  }
+  const awardIcon = () => makeSvg([
+    ['circle', { cx: '12', cy: '8', r: '5' }],
+    ['path', { d: 'M8.5 12.2 7 21l5-2.8L17 21l-1.5-8.8' }],
+  ], 14);
+  const sunIcon = () => makeSvg([
+    ['circle', { cx: '12', cy: '12', r: '4' }],
+    ['path', { d: 'M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41' }],
+  ], 15);
+  const moonIcon = () => makeSvg([
+    ['path', { d: 'M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z' }],
+  ], 15);
+  const layersIcon = () => makeSvg([
+    ['path', { d: 'M12 3 3 7.5 12 12l9-4.5L12 3Z' }],
+    ['path', { d: 'm3 12 9 4.5 9-4.5' }],
+    ['path', { d: 'm3 16.5 9 4.5 9-4.5' }],
+  ], 18);
+
   // ── theme ──
   function applyTheme() {
     const theme = st.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     document.documentElement.dataset.theme = theme;
-    $('themeBtn').textContent = theme === 'dark' ? '☀' : '☾';
+    const btn = $('themeBtn');
+    btn.replaceChildren(theme === 'dark' ? sunIcon() : moonIcon());
+    btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
   }
   $('themeBtn').addEventListener('click', () => {
+    document.documentElement.classList.add('no-theme-transition');
     st.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     applyTheme(); save();
+    void document.documentElement.offsetHeight;
+    document.documentElement.classList.remove('no-theme-transition');
   });
 
   // ── toasts ──
@@ -366,7 +412,7 @@
       box.className = 'panel mission free';
       box.style.cssText = '--mc:var(--accent)';
       box.replaceChildren(h('div', { class: 'm-head' },
-        h('span', { class: 'mtile', 'aria-hidden': 'true' }, '🎮'),
+        h('span', { class: 'mtile free-tile', 'aria-hidden': 'true' }, layersIcon()),
         h('div', { class: 'm-title' }, h('b', null, 'Free play'), h('small', null, `Build anything, or take on one of ${D.MISSIONS.length} case-study missions (${doneCount} done).`)),
         h('button', { class: 'btn primary', onclick: () => openBoard(null) }, 'Choose a mission')));
       return;
@@ -516,7 +562,7 @@
     $('badgePanel').replaceChildren(h('h4', null, 'Achievements'),
       ...D.ACHIEVEMENTS.map((a) => h('div', { class: 'ach' + (st.unlocked.includes(a.id) ? ' on' : '') },
         h('span', { class: 'ic' }, a.icon), h('div', null, h('b', null, a.n), h('small', null, a.d)))));
-    $('badgeBtn').textContent = `🏅 ${st.unlocked.length}/${D.ACHIEVEMENTS.length}`;
+    $('badgeBtn').replaceChildren(awardIcon(), h('span', null, `${st.unlocked.length}/${D.ACHIEVEMENTS.length}`));
     const miss = $('statMistakes');
     miss.textContent = `${st.mistakes} ${st.mistakes === 1 ? 'miss' : 'misses'}`;
     miss.classList.toggle('bad', st.mistakes > 0);
@@ -657,9 +703,303 @@
   $('resetBtn').addEventListener('click', () => { st.slots = emptySlots(); st.workload = null; update(); toast('Stack cleared'); });
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!st.theme) applyTheme(); });
 
-  // The "back to hub" link only makes sense when embedded in the upskill hub (?from=hub).
-  if (new URLSearchParams(window.location.search).get('from') === 'hub') document.querySelector('.back').hidden = false;
+  // ── landing page (Home) ──
+  function makeGraphic(w, hPx, shapes) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${w} ${hPx}`);
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add('home-graphic');
+    shapes.forEach(([tag, attrs]) => {
+      const el = document.createElementNS(ns, tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+      svg.append(el);
+    });
+    return svg;
+  }
 
+  function learnDiagram() {
+    // Minimal schematic decision-tree branching from root to OSS/GCP outcomes.
+    return makeGraphic(360, 112, [
+      ['path', { d: 'M84 54 C118 54, 118 26, 152 26', class: 'hg-edge active' }],
+      ['path', { d: 'M84 54 C118 54, 118 82, 152 82', class: 'hg-edge' }],
+      ['path', { d: 'M226 26 C252 26, 252 16, 276 16', class: 'hg-edge done' }],
+      ['path', { d: 'M226 26 C252 26, 252 44, 276 44', class: 'hg-edge' }],
+      ['path', { d: 'M226 82 C252 82, 252 72, 276 72', class: 'hg-edge' }],
+      ['path', { d: 'M226 82 C252 82, 252 96, 276 96', class: 'hg-edge' }],
+      ['rect', { x: '12', y: '38', width: '72', height: '32', rx: '5', class: 'hg-node past' }],
+      ['line', { x1: '24', y1: '50', x2: '56', y2: '50', class: 'hg-line strong' }],
+      ['line', { x1: '24', y1: '58', x2: '70', y2: '58', class: 'hg-line' }],
+      ['rect', { x: '152', y: '10', width: '74', height: '32', rx: '5', class: 'hg-node past' }],
+      ['line', { x1: '164', y1: '22', x2: '198', y2: '22', class: 'hg-line strong' }],
+      ['line', { x1: '164', y1: '30', x2: '212', y2: '30', class: 'hg-line' }],
+      ['rect', { x: '152', y: '66', width: '74', height: '32', rx: '5', class: 'hg-node' }],
+      ['line', { x1: '164', y1: '78', x2: '204', y2: '78', class: 'hg-line' }],
+      ['line', { x1: '164', y1: '86', x2: '194', y2: '86', class: 'hg-line' }],
+      ['rect', { x: '276', y: '6', width: '72', height: '20', rx: '4', class: 'hg-node done' }],
+      ['line', { x1: '286', y1: '16', x2: '334', y2: '16', class: 'hg-line ok' }],
+      ['rect', { x: '276', y: '34', width: '72', height: '20', rx: '4', class: 'hg-node' }],
+      ['line', { x1: '286', y1: '44', x2: '326', y2: '44', class: 'hg-line' }],
+      ['rect', { x: '276', y: '62', width: '72', height: '20', rx: '4', class: 'hg-node' }],
+      ['line', { x1: '286', y1: '72', x2: '330', y2: '72', class: 'hg-line' }],
+      ['rect', { x: '276', y: '86', width: '72', height: '18', rx: '4', class: 'hg-node' }],
+      ['line', { x1: '286', y1: '95', x2: '320', y2: '95', class: 'hg-line' }],
+    ]);
+  }
+
+  function playgroundDiagram() {
+    // Minimal schematic elevation of stacked database layers + capability bars.
+    const layers = [
+      { y: 8, c: '#25638a', chips: [46, 36] },
+      { y: 29, c: '#b44c26', chips: [58] },
+      { y: 50, c: '#2d6e4e', chips: [38, 52, 34] },
+      { y: 71, c: '#8a6012', chips: [48, 44] },
+      { y: 92, c: '#1f6f6d', chips: [42, 34] },
+    ];
+    const shapes = [];
+    layers.forEach((l) => {
+      shapes.push(['rect', { x: '12', y: l.y, width: '214', height: '14', rx: '3', class: 'hg-node' }]);
+      shapes.push(['rect', { x: '12', y: l.y, width: '4', height: '14', rx: '1.5', fill: l.c }]);
+      let cx = 24;
+      l.chips.forEach((w) => {
+        shapes.push(['rect', { x: cx, y: l.y + 3.5, width: w, height: '7', rx: '2', fill: l.c, opacity: '0.26' }]);
+        cx += w + 6;
+      });
+    });
+    // Right-hand schematic score ring & bars.
+    shapes.push(['rect', { x: '242', y: '8', width: '106', height: '98', rx: '5', class: 'hg-node' }]);
+    shapes.push(['circle', { cx: '295', cy: '36', r: '15', class: 'hg-ring-bg' }]);
+    shapes.push(['circle', { cx: '295', cy: '36', r: '15', class: 'hg-ring-fg', 'stroke-dasharray': '72 95', transform: 'rotate(-90 295 36)' }]);
+    [
+      { y: 64, w: 68, cls: 'hg-bar ok' },
+      { y: 76, w: 50, cls: 'hg-bar accent' },
+      { y: 88, w: 60, cls: 'hg-bar accent' },
+    ].forEach((b) => {
+      shapes.push(['rect', { x: '256', y: b.y, width: '78', height: '5', rx: '2.5', class: 'hg-bar-bg' }]);
+      shapes.push(['rect', { x: '256', y: b.y, width: b.w, height: '5', rx: '2.5', class: b.cls }]);
+    });
+    return makeGraphic(360, 112, shapes);
+  }
+
+  function renderHome() {
+    const ossCount = D.LEARN_DBS.filter((d) => d.eco === 'oss').length;
+    const gcpCount = D.LEARN_DBS.filter((d) => d.eco === 'gcp').length;
+    const catCount = D.LEARN_CATS.length;
+    const treeCount = Object.keys(D.LEARN_TREE).length;
+    const doneMissions = D.MISSIONS.filter((m) => st.completed.includes(m.id)).length;
+    const placedCount = Object.values(st.slots).reduce((s, l) => s + l.length, 0);
+
+    const makeCard = ({ id, index, color, title, desc, stats, graphic, primaryLabel, onPrimary, secondaryLabel, onSecondary }) =>
+      h('article', {
+        class: 'home-card',
+        'data-home-card': id,
+        style: `--hc:${color}`,
+        tabindex: '0',
+        role: 'button',
+        'aria-label': `Open ${title} — ${desc}`,
+        onclick: onPrimary,
+        onkeydown: (e) => {
+          if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            onPrimary();
+          }
+        },
+      },
+      h('div', { class: 'home-card-top' },
+        h('span', { class: 'home-card-idx' }, index)),
+      h('div', { class: 'home-card-art' }, graphic),
+      h('div', { class: 'home-card-body' },
+        h('h3', null, title),
+        h('p', null, desc),
+        h('ul', { class: 'home-stats' }, stats.map((s) => h('li', null, s)))),
+      h('div', { class: 'home-card-foot' },
+        h('button', {
+          type: 'button',
+          class: 'btn primary',
+          onclick: (e) => { e.stopPropagation(); onPrimary(); },
+        }, primaryLabel),
+        secondaryLabel
+          ? h('button', {
+            type: 'button',
+            class: 'btn',
+            onclick: (e) => { e.stopPropagation(); onSecondary(); },
+          }, secondaryLabel)
+          : null));
+
+    const pgStats = [
+      `${D.COMPONENTS.length} components`,
+      `${D.SLOTS.length} layer slots`,
+      doneMissions ? `${doneMissions}/${D.MISSIONS.length} missions done` : `${D.MISSIONS.length} case studies`,
+    ];
+    if (placedCount) pgStats.push(`${placedCount} in stack`);
+
+    const learnCard = makeCard({
+      id: 'learn',
+      index: '01 · Reference & advisor',
+      color: 'var(--accent)',
+      title: 'Learn',
+      desc: 'Browse major open-source, source-available, and Google Cloud databases grouped by category, compare counterparts side by side, and walk an interactive decision tree.',
+      stats: [`${ossCount} open source`, `${gcpCount} Google Cloud`, `${catCount} categories`, `${treeCount}-node tree`],
+      graphic: learnDiagram(),
+      primaryLabel: 'Open Learn →',
+      onPrimary: () => setView('learn', { subtab: 'catalogue' }),
+      secondaryLabel: 'Decision tree →',
+      onSecondary: () => setView('learn', { subtab: 'tree' }),
+    });
+
+    const playgroundCard = makeCard({
+      id: 'playground',
+      index: '02 · Interactive workbench',
+      color: '#b44c26',
+      title: 'Playground',
+      desc: 'Assemble PostgreSQL and MySQL-family engines across six architectural layers. Inspect capability scores, workload fit, generated config, and exam-style case studies.',
+      stats: pgStats,
+      graphic: playgroundDiagram(),
+      primaryLabel: 'Open Playground →',
+      onPrimary: () => setView('playground'),
+      secondaryLabel: 'Browse missions →',
+      onSecondary: () => { setView('playground'); openBoard(null); },
+    });
+
+    $('homeView').replaceChildren(
+      h('div', { class: 'home-shell' },
+        h('section', { class: 'home-hero' },
+          h('span', { class: 'eyebrow' }, 'Open-source · Offline-first · Zero dependencies'),
+          h('h1', { class: 'home-title' }, 'Understand databases, from landscape to storage layer.'),
+          h('p', { class: 'home-lead' },
+            'Pick a workspace to begin — map the open-source and Google Cloud ecosystem, or build and evaluate a database engine stack piece by piece.')),
+        h('section', { class: 'home-grid', 'aria-label': 'Workspaces' }, learnCard, playgroundCard),
+        h('footer', { class: 'home-foot' },
+          h('span', null, 'Runs locally in your browser with no network calls or build step.'),
+          h('span', { class: 'home-foot-meta' }, 'Apache-2.0 · Independent educational project'))));
+  }
+
+  // ── primary view switcher (Home | Learn | Playground) ──
+  function routeFromUrl() {
+    const hash = window.location.hash.toLowerCase();
+    if (hash === '#learn/tree') return { view: 'learn', subtab: 'tree' };
+    if (hash === '#learn') return { view: 'learn', subtab: 'catalogue' };
+    if (hash === '#playground') return { view: 'playground' };
+    const qView = new URLSearchParams(window.location.search).get('view');
+    if (qView === 'learn') return { view: 'learn', subtab: 'catalogue' };
+    if (qView === 'playground') return { view: 'playground' };
+    return { view: 'home' };
+  }
+
+  let syncingHash = false;
+  function syncHash(view, subtab) {
+    const target = view === 'learn'
+      ? (subtab === 'tree' ? '#learn/tree' : '#learn')
+      : view === 'playground' ? '#playground' : '';
+    const current = window.location.hash === '#' ? '' : window.location.hash.toLowerCase();
+    if (current === target) return;
+    syncingHash = true;
+    if (target) {
+      window.location.hash = target;
+    } else if (window.history && window.history.pushState) {
+      try { window.history.pushState(null, '', window.location.pathname + window.location.search); } catch { window.location.hash = ''; }
+    } else {
+      window.location.hash = '';
+    }
+    setTimeout(() => { syncingHash = false; }, 0);
+  }
+
+  const learnCtrl = D.initLearn
+    ? D.initLearn({
+      mount: $('learnView'),
+      dialog: $('learnDlg'),
+      toast,
+      initialState: st.learnUi,
+      onStateChange: (next) => { st.learnUi = next; save(); },
+      onSubtabChange: (subtab) => { if (st.view === 'learn') syncHash('learn', subtab); },
+      openInPlayground: (spec) => {
+        if (!spec || (spec.base !== 'pg' && spec.base !== 'my')) return;
+        const preset = spec.preset
+          ? D.PRESETS[spec.base].find((p) => p.n.toLowerCase().includes(spec.preset.toLowerCase()))
+          : null;
+        if (anyPlaced() && (spec.base !== st.base || preset)) {
+          if (!window.confirm('Opening this stack in Playground replaces your current build. Continue?')) return;
+        }
+        const switchedFamily = spec.base !== st.base;
+        st.base = spec.base;
+        st.openGroup = 'engine';
+        setView('playground');
+        if (preset) {
+          loadPreset(preset);
+        } else {
+          if (switchedFamily || !anyPlaced()) st.slots = emptySlots();
+          st.workload = null;
+          update();
+          toast(`Switched to ${spec.base === 'pg' ? 'PostgreSQL' : 'MySQL family'}`);
+        }
+      },
+    })
+    : null;
+
+  function setView(view, opts) {
+    const o = opts || {};
+    const valid = view === 'learn' && learnCtrl ? 'learn' : view === 'playground' ? 'playground' : 'home';
+    st.view = valid;
+    hidePopNow();
+    $('homeView').hidden = valid !== 'home';
+    $('playgroundView').hidden = valid !== 'playground';
+    $('learnView').hidden = valid !== 'learn';
+    document.body.classList.toggle('is-home', valid === 'home');
+    document.body.classList.toggle('is-learn', valid === 'learn');
+    document.querySelectorAll('#viewTabs button').forEach((b) => {
+      const on = b.dataset.view === valid;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    if (valid === 'home') {
+      renderHome();
+      $('homeView').scrollTop = 0;
+    } else if (valid === 'learn') {
+      learnCtrl.show(o.subtab);
+      $('learnView').scrollTop = 0;
+    }
+    if (!o.skipHash) syncHash(valid, o.subtab || (learnCtrl && learnCtrl.getSubtab()));
+  }
+
+  const brandHomeBtn = $('brandHomeBtn');
+  if (brandHomeBtn) {
+    brandHomeBtn.addEventListener('click', () => { if (st.view !== 'home') setView('home'); });
+  }
+
+  const viewTabs = $('viewTabs');
+  if (viewTabs) {
+    const btns = [...viewTabs.querySelectorAll('button')];
+    btns.forEach((b, idx) => {
+      b.addEventListener('click', () => setView(b.dataset.view));
+      b.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const next = btns[(idx + (e.key === 'ArrowRight' ? 1 : btns.length - 1)) % btns.length];
+          next.focus();
+          setView(next.dataset.view);
+        }
+      });
+    });
+  }
+
+  window.addEventListener('hashchange', () => {
+    if (syncingHash) return;
+    const r = routeFromUrl();
+    setView(r.view, { subtab: r.subtab, skipHash: true });
+  });
+  window.addEventListener('popstate', () => {
+    if (syncingHash) return;
+    const r = routeFromUrl();
+    if (r.view !== st.view) setView(r.view, { subtab: r.subtab, skipHash: true });
+  });
+
+  // The "back to hub" link only makes sense when embedded in the upskill hub (?from=hub).
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('from') === 'hub') document.querySelector('.back').hidden = false;
+
+  const initialRoute = routeFromUrl();
   applyTheme();
   update();
+  setView(initialRoute.view, { subtab: initialRoute.subtab, skipHash: true });
 })();

@@ -10,36 +10,54 @@
   <title>Database Engine Playground</title>
   <link rel="stylesheet" href="src/styles/app.css" />
 </head>
-<body>
+<body class="is-home">
   <header class="topbar">
     <div class="brand">
       <a class="back" href="../../../index.html" hidden title="Back to hub" aria-label="Back to hub">←</a>
-      <div>
-        <h1>Database Engine Playground</h1>
-        <p class="sub">Drag components onto matching layers — colours show where each one belongs.</p>
-      </div>
+      <button type="button" class="brand-home" id="brandHomeBtn" title="Return to landing page">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <rect x="2.5" y="3" width="15" height="3.2" rx="1" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="2.5" y="8.4" width="15" height="3.2" rx="1" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="2.5" y="13.8" width="15" height="3.2" rx="1" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">Database Engine Playground</span>
+          <span class="sub">Engine atlas, selection guide &amp; internals workbench</span>
+        </span>
+      </button>
     </div>
+
+    <nav class="nav-tabs sub-only" id="viewTabs" role="tablist" aria-label="Primary view">
+      <button type="button" role="tab" data-view="home" aria-selected="true" aria-controls="homeView" class="on">Home</button>
+      <button type="button" role="tab" data-view="learn" aria-selected="false" aria-controls="learnView">Learn</button>
+      <button type="button" role="tab" data-view="playground" aria-selected="false" aria-controls="playgroundView">Playground</button>
+    </nav>
+
     <div class="top-actions">
-      <label class="switch" title="Highlight the matching layer while dragging">
+      <label class="switch pg-only" title="Highlight the matching layer while dragging">
         <input type="checkbox" id="learnMode" checked /> <span>Guide me</span>
       </label>
-      <span class="stat" id="statMistakes" title="Components dropped on the wrong layer">0 misses</span>
-      <div class="menu-wrap">
-        <button class="btn" id="badgeBtn" aria-expanded="false" aria-controls="badgePanel">🏅 0/9</button>
+      <span class="stat pg-only" id="statMistakes" title="Components dropped on the wrong layer">0 misses</span>
+      <div class="menu-wrap pg-only">
+        <button type="button" class="btn" id="badgeBtn" aria-expanded="false" aria-controls="badgePanel" aria-label="Achievements">0/9</button>
         <div class="menu" id="badgePanel" hidden></div>
       </div>
-      <button class="btn" id="resetBtn" title="Clear the stack">Reset</button>
-      <button class="btn icon" id="themeBtn" title="Toggle light / dark theme" aria-label="Toggle theme">🌙</button>
+      <button type="button" class="btn pg-only" id="resetBtn" title="Clear the stack">Reset</button>
+      <button type="button" class="btn icon" id="themeBtn" title="Toggle light / dark theme" aria-label="Toggle theme">☾</button>
     </div>
   </header>
 
-  <main class="layout">
+  <main class="home-view" id="homeView" role="tabpanel" aria-label="Landing page"></main>
+
+  <main class="layout" id="playgroundView" role="tabpanel" aria-label="Playground workbench" hidden>
     <!-- Left: component palette -->
     <aside class="col palette-col" aria-label="Components">
       <div class="panel controls">
         <div class="seg" id="baseSeg" role="tablist" aria-label="Database family">
-          <button data-base="pg" role="tab">PostgreSQL</button>
-          <button data-base="my" role="tab">MySQL family</button>
+          <button type="button" data-base="pg" role="tab">PostgreSQL</button>
+          <button type="button" data-base="my" role="tab">MySQL family</button>
         </div>
         <select id="presetSel" aria-label="Load a preset"></select>
         <input type="search" id="searchBox" placeholder="Search components…" aria-label="Search components" />
@@ -57,14 +75,19 @@
     <aside class="col analysis-col" id="analysis" aria-live="polite"></aside>
   </main>
 
+  <main class="learn-view" id="learnView" role="tabpanel" aria-label="Learn databases" hidden></main>
+
   <dialog id="missionDlg" class="mission-dlg" aria-label="Mission board"></dialog>
+  <dialog id="learnDlg" class="mission-dlg learn-dlg" aria-label="Database details"></dialog>
   <div id="pop" class="pop" role="tooltip" hidden></div>
   <div id="toasts" class="toasts" aria-live="polite"></div>
 
   <script src="src/data/components.js"></script>
   <script src="src/data/workloads.js"></script>
   <script src="src/data/missions.js"></script>
+  <script src="src/data/learn.js"></script>
   <script src="src/core/engine.js"></script>
+  <script src="src/ui/learn.js"></script>
   <script src="src/ui/app.js"></script>
 </body>
 </html>

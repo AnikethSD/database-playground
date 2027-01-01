@@ -14,7 +14,7 @@
   },
   "scripts": {
     "start": "python3 -m http.server 8000",
-    "check": "node --check src/data/components.js && node --check src/data/workloads.js && node --check src/data/missions.js && node --check src/core/engine.js && node --check src/ui/app.js",
+    "check": "node --check src/data/components.js && node --check src/data/workloads.js && node --check src/data/missions.js && node --check src/data/learn.js && node --check src/core/engine.js && node --check src/ui/learn.js && node --check src/ui/app.js",
     "test": "node --test \"tests/**/*.test.js\"",
     "test:ui": "node tests/ui/run-ui-tests.mjs",
     "test:all": "npm run check && npm test && npm run test:ui"
