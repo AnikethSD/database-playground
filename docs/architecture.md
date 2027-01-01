@@ -20,8 +20,10 @@ Scripts are loaded in this order by `index.html`. Each one adds to `window.DBP`.
 | `src/data/components.js` | `SLOTS`, `DIMS`, `COMPONENTS`, `SYNERGIES`, `byId`, `PG_VEC_IDX` | — |
 | `src/data/workloads.js` | `WORKLOADS`, `ACHIEVEMENTS`, `PRESETS` | `SLOTS` |
 | `src/data/missions.js` | `MISSIONS`, `MISSION_CATS`, `MISSION_LEVELS` | — |
-| `src/core/engine.js` | `analyze(state)`, `ddlFor(workload, result)` | all of the above |
-| `src/ui/app.js` | *(nothing; wires the DOM)* | all of the above |
+| `src/data/learn.js` | `LEARN_CATS`, `LEARN_DBS`, `LEARN_DB_BY_ID`, `LEARN_CAT_BY_ID`, `LEARN_TREE`, `LEARN_TREE_ROOT` | — |
+| `src/core/engine.js` | `analyze(state)`, `ddlFor(workload, result)` | `components`, `workloads` |
+| `src/ui/learn.js` | `initLearn(opts)` | `learn`, `workloads` (presets) |
+| `src/ui/app.js` | *(nothing; wires Home, routing & Playground DOM)* | all of the above |
 
 ## Data model
 
@@ -77,6 +79,8 @@ The state is persisted to `localStorage` under the key `dbp-playground-v1`:
 
 ```js
 {
+  view: 'home' | 'learn' | 'playground',        // synced via URL hash (/, #learn, #learn/tree, #playground)
+  learnUi: { subtab, eco, layout, cat, tier, nodeId, track, mapMode, zoom },
   base: 'pg' | 'my',
   slots: { pooler: [ids], exec: [ids], engine: [id], … },
   mission, completed, stars, hints, qShown,     // mission progress

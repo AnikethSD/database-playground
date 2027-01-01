@@ -5,30 +5,18 @@
 ![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)
 ![Works offline](https://img.shields.io/badge/works-offline-informational)
 
-**Build a database engine by drag and drop, then see what it's good at.**
+**Understand databases, from ecosystem landscape down to the storage layer.**
 
-Database Engine Playground is a static, gamified learning tool for how **PostgreSQL** and the **MySQL family** (MySQL, Percona Server, MariaDB, HeatWave) are assembled from layers:
+Database Engine Playground opens on a **Home** landing page linking two offline, browser-only workspaces:
 
-- connection poolers
-- planner and executor
-- table engines, indexes and data types
-- buffer cache
-- WAL / redo
-- storage tiering
+1. **Learn** — a categorized catalogue of **74 databases** (52 open-source & source-available + 22 Google Cloud offerings across 11 categories) paired with an **interactive 39-node decision tree** for matching workloads to engines.
+2. **Playground** — a drag-and-drop workbench for assembling **PostgreSQL** and **MySQL-family** (MySQL, Percona Server, MariaDB, HeatWave) engines across six architectural layers, with live capability scoring, generated config, and **24 exam-style case-study missions**.
 
-Drop components onto colour-coded layers. The playground analyses your configuration immediately and tells you:
-
-- what the build can do
-- which workloads it suits, with sample schema and rows
-- which settings are dangerous
-
-Then take on **24 exam-style case-study missions**, modelled on Google Cloud Professional Data Engineer / ML Engineer case studies.
-
-![Hover card explaining a component](docs/images/hover-card.png)
+![Landing page with Learn and Playground workspaces](docs/images/landing-light.png)
 
 > [!NOTE]
 > Everything runs locally in the browser: no build step, no dependencies, no network calls.
-> Open `index.html` and play.
+> Open `index.html` directly from disk, or serve it with any static HTTP server.
 
 ---
 
@@ -36,7 +24,8 @@ Then take on **24 exam-style case-study missions**, modelled on Google Cloud Pro
 
 - [Features](#features)
 - [Quick start](#quick-start)
-- [How to play](#how-to-play)
+- [Learn workspace](#learn-workspace)
+- [Playground workspace](#playground-workspace)
 - [Missions](#missions)
 - [Project structure](#project-structure)
 - [Architecture](#architecture)
@@ -48,22 +37,32 @@ Then take on **24 exam-style case-study missions**, modelled on Google Cloud Pro
 
 | | |
 | :-- | :-- |
-| 🧱 **8 colour-coded layers** | Each layer's colour is shared by its palette group, its stack slot and its hover card. With **Guide me** on, the target layer lights up while you drag. |
-| 🧩 **103 components** | 56 PostgreSQL and 47 MySQL-family components, each with effects, prerequisites, engine compatibility, conflicts, distribution availability and config/SQL snippets. |
+| 🏠 **Home landing page & routing** | Opens on a two-workspace gateway (`/`), with URL-hash routes (`#learn`, `#learn/tree`, `#playground`), browser Back/Forward support, and a `Home \| Learn \| Playground` navigation bar on sub-pages. |
+| 📚 **Database catalogue (74 entries)** | 52 open-source & source-available databases (45 OSI-approved, 7 source-available) alongside 22 Google Cloud entries (15 Google-managed, 3 built-in multi-model engines, 4 partner services) across 11 categories. Switch between **OSS then GCP** and **Side by side** views, filter by license/tier/category, or search by name, engine, or API. |
+| 🧭 **Interactive decision tree** | 13 decision points and 26 outcomes combining a step-by-step guided card with a synchronized, clickable SVG decision map (**Focus path** and **Full map** with zoom), clickable breadcrumbs, OSS/GCP focus toggle, Markdown rationale export, and direct handoff to the Playground. |
+| 🧱 **8 colour-coded layer slots** | Each layer shares one muted pigment across its palette group, chips, and stack slot (covering 6 physical layers). With **Guide me** enabled, the matching slot highlights while you drag. |
+| 🧩 **103 engine components** | 56 PostgreSQL and 47 MySQL-family components, each with capability effects, prerequisites, engine compatibility, conflicts, distribution availability, and config/SQL snippets. |
 | 📊 **Live analysis** | 11 capability scores, a grade from S to D, health checks (danger, error, warning, tip), best-fit workloads with sample DDL and rows, and a generated `postgresql.conf` / `my.cnf`. |
-| 🎯 **24 case-study missions** | Each has a story, environment, requirements with distractors, an executive quote and a **hidden question**. Goals are hidden too and are checked as you build. |
-| ⭐ **Stars and achievements** | 3 stars per mission. Revealing goals or the reference answer costs stars. There are also 9 achievements, such as *Bilingual* and *Living dangerously*. |
-| 🌗 **Light and dark themes** | Follows `prefers-color-scheme`, with a toggle in the header. |
-| ♿ **Keyboard and screen readers** | Components can be added with Enter or Space. Results panels use ARIA live regions. The mission board is a native `<dialog>`. |
+| 🎯 **24 case-study missions** | Each mission has a story, environment, requirements with distractors, an executive quote, and a **hidden question**. Goals stay hidden until earned or revealed, alongside 3-star scoring and 9 achievements. |
+| 🌗 **Light and dark themes** | Follows `prefers-color-scheme` with a toggle in the header (warm-stone light theme and obsidian-graphite dark theme, offline-safe system typography). |
+| ♿ **Keyboard & screen-reader friendly** | Components, cards, navigation tabs, and tree nodes are keyboard-operable. Results panels use ARIA live regions, and the mission board and database detail views use native `<dialog>`. |
 
 <table>
   <tr>
-    <td><img src="docs/images/mission-board.png" alt="Mission board with case study"></td>
-    <td><img src="docs/images/guided-drag-dark.png" alt="Guided drag in dark theme"></td>
+    <td><img src="docs/images/learn-catalogue.png" alt="Learn catalogue side-by-side comparison"></td>
+    <td><img src="docs/images/learn-decision-tree.png" alt="Interactive decision tree and SVG map"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Mission board: exam-style case study</sub></td>
-    <td align="center"><sub>Guide me: the matching layer glows while dragging</sub></td>
+    <td align="center"><sub>Learn: Open-Source vs. Google Cloud catalogue (side-by-side mode)</sub></td>
+    <td align="center"><sub>Learn: interactive decision tree with synchronized map</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/playground-light.png" alt="Playground workbench in light theme"></td>
+    <td><img src="docs/images/playground-dark.png" alt="Playground workbench in dark theme"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Playground: OLTP stack &amp; mission card (light theme)</sub></td>
+    <td align="center"><sub>Playground: RAG / AI build (dark theme)</sub></td>
   </tr>
 </table>
 
@@ -73,26 +72,51 @@ Then take on **24 exam-style case-study missions**, modelled on Google Cloud Pro
 git clone https://github.com/AnikethSD/database-playground.git
 cd database-playground
 
-# Option 1: just open the file
+# Option 1: open directly from disk
 xdg-open index.html        # macOS: open index.html
 
 # Option 2: serve it (any static server works)
 npm start                  # python3 -m http.server 8000, then visit http://localhost:8000
 ```
 
-The app uses classic `<script>` tags rather than ES modules on purpose, so it works straight from `file://`.
+You can also link straight to a workspace with URL hashes: `#learn`, `#learn/tree`, or `#playground` (or `?view=learn` / `?view=playground`).
 
-To host it, enable **GitHub Pages** for this repository (Settings → Pages → *Deploy from a branch* → `main` / root). It needs no build step.
+The app uses classic `<script>` tags rather than ES modules on purpose, so it works straight from `file://`. To host it, enable **GitHub Pages** for this repository (Settings → Pages → *Deploy from a branch* → `main` / root).
 
-## How to play
+## Learn workspace
 
-1. **Pick a family**: PostgreSQL or MySQL family.
-2. **Drag components** from the left palette onto the matching coloured layer, or click a component to add it.
+### Database catalogue
+
+License and tier badges separate **OSI-approved open source** from **source-available** licenses (such as SSPL, BSL 1.1, and commercial SLAs), and separate **Google-managed** services from **built-in multi-model engines** (e.g. Spanner Graph, AlloyDB AI, Spanner Cassandra interface) and **partner services** on GCP. Clicking any card opens its detail dialog with storage internals, consistency, scaling profile, APIs, trade-offs, clickable cross-ecosystem counterparts, and an **Open in Playground** shortcut where applicable.
+
+| Category | Open source / source-available | Google Cloud (GCP) |
+| :-- | --: | --: |
+| Relational (OLTP) | 5 | 3 |
+| Distributed SQL | 4 | 1 |
+| Analytical & OLAP | 7 | 1 |
+| Lakehouse Table Formats | 3 | 1 |
+| Key-Value & Cache | 6 | 3 |
+| Document Stores | 5 | 4 |
+| Wide-Column NoSQL | 3 | 2 |
+| Time-Series & Telemetry | 5 | 1 |
+| Graph Databases | 5 | 2 |
+| Search & Full-Text | 4 | 2 |
+| Vector & AI Search | 5 | 2 |
+| **Total** | **52** | **22** |
+
+### Interactive decision tree
+
+Walk 13 workload questions (starting from OLTP, analytics, caching, specialized patterns, or embedded storage) to reach one of 26 outcomes. Each outcome recommends primary and alternative **open-source** and **Google Cloud** options, lists why they fit and what trade-offs would change the answer, lets you copy the rationale as Markdown, and stays linked to a clickable SVG decision map (**Focus path** shows the active trail and immediate choices; **Full map** shows all 39 nodes with zoom controls).
+
+## Playground workspace
+
+1. **Pick a family**: PostgreSQL or MySQL family (or load a preset).
+2. **Drag components** from the left palette onto the matching coloured layer, or click/press Enter to add them.
    - Dropping onto the wrong layer counts as a *miss*.
-   - Hover over any component for a readable card with its effects, prerequisites and a snippet.
+   - Hover over any component for a readable card with its effects, prerequisites, and a snippet.
 3. **Read the analysis** on the right:
-   - **Overview:** checks, capability bars and "what it can do".
-   - **Best-fit data:** top workloads with sample schema and rows.
+   - **Overview:** checks, capability bars, and "what it can do".
+   - **Best-fit data:** top workloads with sample DDL and rows.
    - **Config:** the generated configuration file.
 4. **Take a mission**: open **Case study**, read the scenario, reveal the question, and build the stack that answers it.
 
@@ -109,16 +133,7 @@ To host it, enable **GitHub Pages** for this repository (Settings → Pages → 
 
 ## Missions
 
-Each mission is a ~250–340-word case study. Its sections are:
-
-- company overview
-- the situation
-- existing technical environment
-- business and technical requirements (including red herrings)
-- an executive quote
-- a hidden question
-
-Several stories include tempting "speed" suggestions, such as `fsync = off`, `synchronous_commit = off` or `full_page_writes = off`. Accepting them fails the hidden goals. After completing a mission, a debrief explains *why* the reference answer works.
+Each mission is a ~250–340-word exam-style case study modelled on Google Cloud Professional Data Engineer / ML Engineer scenarios (company overview, situation, existing environment, requirements with distractors, executive quote, and a hidden question). Several stories include tempting "speed" suggestions such as `fsync = off`, `synchronous_commit = off`, or `full_page_writes = off` that fail the hidden goals.
 
 | # | Mission | Company | Category | Family | Level |
 | --: | :-- | :-- | :-- | :-- | :-- |
@@ -147,29 +162,32 @@ Several stories include tempting "speed" suggestions, such as `fsync = off`, `sy
 | 23 | 🏷️ Filter by JSON tags on MySQL | Orange Star Bazaar | Search | MySQL family | Professional |
 | 24 | ☕ Store locator on MySQL | Ichiraku Coffee | Geo & ranges | MySQL family | Associate |
 
-Companies and people in the case studies are fictional. Their names are borrowed from the **Naruto** and **Dragon Ball Z** universes (Capsule Corp, Konoha Hospital, Kakashi Hatake, Bulma Briefs…) purely as recognisable placeholders, so no real company or person is ever quoted. See [docs/authoring-missions.md](docs/authoring-missions.md) to write your own.
+Companies and people in the case studies are fictional, borrowed from the **Naruto** and **Dragon Ball Z** universes purely as recognisable placeholders so no real company or person is ever quoted. See [docs/authoring-missions.md](docs/authoring-missions.md) to write your own.
 
 ## Project structure
 
 ```text
 .
-├── index.html                 # App shell: layout, dialogs, script order
+├── index.html                 # App shell: topbar, Home/Learn/Playground views, dialogs, script order
 ├── src/
 │   ├── data/                  # Pure data: no DOM, no side effects beyond window.DBP
 │   │   ├── components.js      # Layers (SLOTS), capability dimensions (DIMS), 103 components, synergies
 │   │   ├── workloads.js       # Workload archetypes + sample data, achievements, presets
-│   │   └── missions.js        # 24 case-study missions, categories, levels
+│   │   ├── missions.js        # 24 case-study missions, categories, levels
+│   │   └── learn.js           # 11 categories, 52 OSS + 22 GCP databases, 39-node decision tree
 │   ├── core/
 │   │   └── engine.js          # DBP.analyze(state) and DBP.ddlFor(); pure functions
 │   ├── ui/
-│   │   └── app.js             # Rendering, drag and drop, hover card, mission board, persistence
+│   │   ├── learn.js           # Learn catalogue, detail dialog, and interactive decision tree map
+│   │   └── app.js             # Landing page, hash routing, Playground rendering, DnD, persistence
 │   └── styles/
-│       └── app.css            # Design tokens (light/dark), per-layer colour system, components
+│       └── app.css            # Design tokens (light/dark), typography, Home/Learn/Playground styles
 ├── tests/
 │   ├── helpers/load-dbp.js    # Loads the browser scripts into Node for testing
 │   ├── catalogue.test.js      # Referential integrity of components, workloads, presets
 │   ├── engine.test.js         # Behaviour of the analysis engine
 │   ├── missions.test.js       # Every mission is well-formed and solvable; traps fail
+│   ├── learn.test.js          # Learn catalogue, category coverage, and decision tree integrity
 │   └── ui/                    # Headless-Chrome end-to-end spec + runner
 ├── docs/
 │   ├── architecture.md        # Design, data model, analysis algorithm
@@ -186,24 +204,28 @@ Companies and people in the case studies are fictional. Their names are borrowed
 ```mermaid
 flowchart LR
   subgraph Data ["src/data (pure data)"]
-    C[components.js] --> W[workloads.js] --> M[missions.js]
+    C[components.js] --> W[workloads.js] --> M[missions.js] --> L[learn.js]
   end
   subgraph Core ["src/core"]
     E["engine.js<br/>analyze(state)"]
   end
   subgraph UI ["src/ui"]
-    A["app.js<br/>render + events"]
+    A["app.js<br/>Home, routing &amp; Playground"]
+    LU["learn.js<br/>catalogue &amp; decision tree"]
   end
   S[("localStorage<br/>state")]
   Data --> E
+  L --> LU
   A -- state --> E
   E -- result --> A
+  A <--> LU
   A <--> S
 ```
 
-- **Unidirectional loop.** Every user action changes `state`, then calls `update()`, which runs `analyze(state)` and re-renders the palette, stack, mission card and analysis panel.
-- **Pure analysis.** `engine.js` has no DOM access, so the same function powers the UI and the Node test suite.
-- **Secure by construction.** All DOM content is created with `textContent` (no `innerHTML` with data), and there is no network access at all.
+- **Unidirectional loop.** Every Playground action changes `state`, then calls `update()`, which runs `analyze(state)` and re-renders the palette, stack, mission card, and analysis panel.
+- **Hash routing.** `app.js` coordinates the `Home`, `Learn`, and `Playground` views over allow-listed hash routes (`/`, `#learn`, `#learn/tree`, `#playground`) so Back/Forward works without a router library.
+- **Pure analysis.** `engine.js` and `src/data/*` have no DOM access, so the same code runs in the browser and in Node tests.
+- **Safe DOM by construction.** All HTML and SVG nodes are built with `textContent` and `createElementNS` (no `innerHTML` with data), persisted state is validated against allow-lists, and there are no external network calls.
 
 Read more in [docs/architecture.md](docs/architecture.md).
 
@@ -213,19 +235,19 @@ Requires Node.js ≥ 20. There is nothing to install.
 
 ```bash
 npm run check     # syntax-check every source file
-npm test          # catalogue, engine and mission tests (node:test)
+npm test          # catalogue, engine, learn, and mission tests (node:test)
 npm run test:ui   # end-to-end UI spec in headless Chrome (set CHROME_BIN if needed)
 npm run test:all  # everything
 ```
 
-The mission tests prove that every reference answer passes its own hidden goals with zero configuration errors. They also check that the traps described in the stories really do fail.
+The mission tests prove every reference answer passes its hidden goals with zero configuration errors and that documented traps fail. The Learn tests verify category coverage, cross-ecosystem references, preset links, decision tree acyclicity, and reachability of every node.
 
 ## Contributing
 
-Contributions are welcome, especially new case studies and corrections to component facts. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions are welcome, especially new case studies, Learn catalogue updates, and corrections to component facts. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
 Licensed under the [Apache License, Version 2.0](LICENSE).
 
-*PostgreSQL, MySQL, MariaDB, Percona, HeatWave, TimescaleDB and other names are trademarks of their respective owners. This is an independent educational project, not affiliated with any of them. Capability scores are deliberately simplified teaching heuristics, not benchmarks. Naruto characters and entities are the property of Masashi Kishimoto / Shueisha; Dragon Ball Z characters and entities are the property of Akira Toriyama / Bird Studio / Shueisha / Toei Animation. They appear here only as fictional placeholder names in educational case studies; no affiliation or endorsement is implied.*
+*PostgreSQL, MySQL, MariaDB, Percona, HeatWave, TimescaleDB, Google Cloud, Cloud SQL, AlloyDB, Spanner, BigQuery, BigLake, Firestore, Firebase, Bigtable, Memorystore, Vertex AI, Oracle, MongoDB, Redis, Valkey, Elasticsearch, OpenSearch, Neo4j, and other product names are trademarks of their respective owners. This is an independent educational project, not affiliated with or endorsed by any of them. Capability scores and decision tree paths are simplified teaching heuristics, not benchmarks. Naruto characters and entities are the property of Masashi Kishimoto / Shueisha; Dragon Ball Z characters and entities are the property of Akira Toriyama / Bird Studio / Shueisha / Toei Animation. They appear here only as fictional placeholder names in educational case studies.*
